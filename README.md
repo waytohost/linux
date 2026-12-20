@@ -1,2149 +1,1177 @@
-# Linux Systems Engineer L2 & L3 – Complete Interview Questions and Answers
+# Complete System Administrator Interview Questions & Answers
 
-## 1. Linux System Administration
+## 1. Linux Administration
 
-### Q1. What happens during the Linux boot process?
+### 1. What is Linux?
+Linux is an open-source operating system used for servers, desktops, cloud infrastructure, and data centers. It is known for stability, security, flexibility, and performance.
 
-**Answer:**
+### 2. What Linux distributions have you worked with?
+I have experience working with AlmaLinux, CentOS, Ubuntu, Debian, and RHEL.
 
-1. BIOS/UEFI initializes the hardware.
+### 3. What is the difference between Linux and Windows Server?
+- Linux is mostly open-source, while Windows Server is a commercial operating system.
+- Linux commonly uses Bash and Shell scripting, while Windows uses PowerShell.
+- Linux commonly uses Apache and Nginx, while Windows uses IIS.
+- Linux uses RPM and DEB package managers, while Windows uses MSI and other installation packages.
 
-2. GRUB loads the Linux kernel.
-
-3. Kernel initializes hardware and device drivers.
-
-4. Initramfs provides the temporary root filesystem.
-
-5. Kernel mounts the actual root filesystem.
-
-6. Systemd starts as PID 1.
-
-7. Systemd starts the required services.
-
-8. The system reaches the default target.
-
-### Q2. How do you check Linux server performance?
-
-**Answer:**
-
+### 4. How do you check server uptime?
 ```bash
-
 uptime
+```
 
+### 5. How do you check CPU and memory usage?
+```bash
 top
-
 htop
-
 free -h
-
-vmstat 1 5
-
-iostat -xz 1 5
-
-sar -u 1 5
-
+vmstat
 ```
 
-These commands help identify CPU, memory, disk I/O and load-related issues.
-
-### Q3. How do you troubleshoot high server load?
-
-**Answer:**
-
-1. Check load average using `uptime`.
-
-2. Identify resource-intensive processes using `top`.
-
-3. Check CPU and memory utilization.
-
-4. Check disk I/O using `iostat`.
-
-5. Investigate MySQL processes and queries.
-
-6. Check Apache/Nginx logs.
-
-7. Identify the root cause and resolve it.
-
+### 6. How do you check disk usage?
 ```bash
-
-uptime
-
-top
-
-free -h
-
-vmstat 1 5
-
-iostat -xz 1 5
-
-ps aux --sort=-%cpu | head
-
-```
-
-### Q4. What is the difference between RAM and SWAP?
-
-**Answer:**
-
-- RAM is physical memory used by running applications and processes.
-
-- SWAP is disk space used as additional virtual memory.
-
-- When RAM is under pressure, Linux may move less-used memory pages to swap.
-
-- Excessive swapping can reduce server performance.
-
-### Q5. What is the OOM Killer?
-
-**Answer:**
-
-OOM stands for Out Of Memory.
-
-When Linux cannot allocate sufficient memory, the kernel may terminate a process to protect system stability.
-
-```bash
-
-dmesg -T | grep -i oom
-
-journalctl -k | grep -i oom
-
-cat /proc/PID/oom_score
-
-```
-
-### Q6. What is the difference between D state and Z state?
-
-**Answer:**
-
-- D state: Uninterruptible sleep, usually waiting for I/O.
-
-- Z state: Zombie process that has completed execution but whose parent has not collected its exit status.
-
-```bash
-
-ps aux | awk '$8 ~ /D/'
-
-ps aux | awk '$8 ~ /Z/'
-
-```
-
-### Q7. How do you troubleshoot high disk I/O?
-
-**Answer:**
-
-```bash
-
-iostat -xz 1 10
-
-iotop -oPa
-
-vmstat 1 10
-
-pidstat -d 1 10
-
-```
-
-Investigate database activity, backup jobs, excessive logging and storage latency.
-
-### Q8. How do you troubleshoot a filesystem running out of space?
-
-**Answer:**
-
-```bash
-
 df -h
-
-df -i
-
-du -sh /*
-
-du -ah /var | sort -rh | head
-
-find / -type f -size +1G 2>/dev/null
-
-lsof +L1
-
+du -sh /home/*
+lsblk
 ```
 
-Identify large files, log files, backups and deleted files still held open by running processes.
+### 7. What is an inode in Linux?
+An inode stores file metadata such as ownership, permissions, file size, timestamps, and pointers to data blocks. Every file and directory has an inode number.
 
-### Q9. What is the difference between hard links and soft links?
+Check inode usage:
+```bash
+df -i
+```
 
-**Answer:**
+### 8. What is LVM?
+LVM stands for Logical Volume Manager. It allows us to manage disk storage flexibly by creating, extending, and resizing logical volumes.
 
+### 9. What is the difference between a hard link and a soft link?
 - Hard link points to the same inode as the original file.
-
 - Soft link points to the original file path.
 
-- Hard links generally cannot cross filesystems.
-
-- Soft links can point across filesystems.
-
-### Q10. What is the difference between load average and CPU utilization?
-
-**Answer:**
-
-CPU utilization indicates how much CPU capacity is being used.
-
-Load average represents processes running or waiting for CPU, along with processes in uninterruptible sleep.
-
-For an 8-core server, a load average of 8 indicates approximately eight runnable tasks on average, but it must be interpreted alongside CPU and I/O metrics.
-
-### Q11. A Linux server is completely unresponsive. How do you troubleshoot it?
-
-**Answer:**
-
-1. Check network connectivity.
-
-2. Try SSH access.
-
-3. Access the server through the hypervisor or cloud console.
-
-4. Check CPU, RAM and disk utilization.
-
-5. Investigate kernel messages.
-
-6. Check I/O wait and blocked processes.
-
-7. Investigate OOM events.
-
-8. Perform a controlled recovery if necessary.
-
+Commands:
 ```bash
-
-uptime
-
-free -h
-
-vmstat 1 10
-
-iostat -xz 1 10
-
-dmesg -T | tail -100
-
-journalctl -p err -b
-
+ln file1 hardlink
+ln -s file1 softlink
 ```
 
-### Q12. How do you identify which process is using a particular port?
-
-**Answer:**
-
+### 10. How do you check running services?
 ```bash
-
-ss -tulnp
-
-lsof -i :80
-
-netstat -tulnp
-
-```
-
-### Q13. What is LVM?
-
-**Answer:**
-
-LVM stands for Logical Volume Manager.
-
-It allows flexible management of disk storage by creating logical volumes from physical storage devices.
-
-Main components:
-
-- PV: Physical Volume.
-
-- VG: Volume Group.
-
-- LV: Logical Volume.
-
-```bash
-
-pvcreate /dev/sdb
-
-vgcreate vgdata /dev/sdb
-
-lvcreate -L 10G -n lvdata vgdata
-
-lvextend -r -L +5G /dev/vgdata/lvdata
-
-```
-
-### Q14. What is the difference between ext4 and XFS?
-
-**Answer:**
-
-- ext4 is a widely used Linux filesystem with good general-purpose performance.
-
-- XFS is designed for scalability and high-performance workloads, particularly large files and parallel I/O.
-
-- Both support journaling.
-
-### Q15. What is RAID? Explain different RAID levels.
-
-**Answer:**
-
-RAID combines multiple physical disks to improve performance, redundancy or both.
-
-| RAID | Minimum disks | Description |
-
-|---|---:|---|
-
-| RAID 0 | 2 | Striping, no redundancy |
-
-| RAID 1 | 2 | Mirroring |
-
-| RAID 5 | 3 | Single-disk fault tolerance |
-
-| RAID 6 | 4 | Two-disk fault tolerance |
-
-| RAID 10 | 4 | Striping and mirroring |
-
-RAID is not a replacement for backups.
-
-## 2. cPanel / WHM Administration
-
-### Q16. What is the difference between cPanel and WHM?
-
-**Answer:**
-
-- WHM is used for server administration and hosting account management.
-
-- cPanel is used by individual customers to manage their websites, email accounts, databases and other hosting services.
-
-### Q17. What are the important cPanel services?
-
-**Answer:**
-
-| Service | Purpose |
-
-|---|---|
-
-| cpsrvd | cPanel/WHM interface |
-
-| httpd | Apache webserver |
-
-| exim | Mail transfer |
-
-| dovecot | IMAP/POP3 |
-
-| named | DNS |
-
-| crond | Scheduled jobs |
-
-| mysqld | MySQL/MariaDB |
-
-| pure-ftpd | FTP |
-
-| lfd | CSF security monitoring |
-
-### Q18. What are the important cPanel log locations?
-
-**Answer:**
-
-| Log | Location |
-
-|---|---|
-
-| Apache error | `/usr/local/apache/logs/error_log` |
-
-| Apache access | `/usr/local/apache/domlogs/` |
-
-| cPanel error | `/usr/local/cpanel/logs/error_log` |
-
-| Exim main | `/var/log/exim_mainlog` |
-
-| Exim reject | `/var/log/exim_rejectlog` |
-
-| Dovecot | `/var/log/maillog` |
-
-| MySQL | `/var/lib/mysql/hostname.err` |
-
-| ModSecurity | `/usr/local/apache/logs/modsec_audit.log` |
-
-| SSH authentication | `/var/log/secure` |
-
-Log paths may differ depending on the operating system and configuration.
-
-### Q19. How do you restart cPanel services?
-
-**Answer:**
-
-```bash
-
-/scripts/restartsrv_httpd
-
-/scripts/restartsrv_exim
-
-/scripts/restartsrv_mysql
-
-/scripts/restartsrv_dovecot
-
-/scripts/restartsrv_cpsrvd
-
-```
-
-### Q20. A website hosted on cPanel shows a 500 Internal Server Error. How do you troubleshoot it?
-
-**Answer:**
-
-1. Check Apache error logs.
-
-2. Verify file and directory permissions.
-
-3. Check `.htaccess` configuration.
-
-4. Verify PHP version and extensions.
-
-5. Check PHP-FPM status.
-
-6. Review application logs.
-
-7. Check CloudLinux LVE limits if installed.
-
-```bash
-
-tail -f /usr/local/apache/logs/error_log
-
-/scripts/restartsrv_httpd
-
-```
-
-### Q21. How do you migrate a cPanel account?
-
-**Answer:**
-
-1. Check source and destination server compatibility.
-
-2. Verify disk space.
-
-3. Check PHP versions and extensions.
-
-4. Generate or transfer the full account backup.
-
-5. Restore using WHM Transfer Tool or restorepkg.
-
-6. Verify website files and databases.
-
-7. Verify email accounts and DNS records.
-
-8. Check SSL certificates.
-
-9. Update DNS.
-
-10. Test the website and email services.
-
-### Q22. How do you troubleshoot cPanel account resource abuse?
-
-**Answer:**
-
-If CloudLinux is installed, check LVE usage.
-
-```bash
-
-lveinfo --period=1h --user=username
-
-lvectl list-user
-
-```
-
-Investigate:
-
-- CPU usage.
-
-- Memory usage.
-
-- Entry Processes.
-
-- Number of processes.
-
-- I/O usage.
-
-- PHP scripts.
-
-- Cron jobs.
-
-- Database queries.
-
-### Q23. A cPanel server hosts hundreds of accounts, and multiple websites suddenly become unavailable. What do you do?
-
-**Answer:**
-
-First, determine whether the issue affects all accounts or a particular group.
-
-```bash
-
-uptime
-
-free -h
-
-df -h
-
-df -i
-
-ss -s
-
 systemctl status httpd
-
-systemctl status mariadb
-
+systemctl list-units --type=service
 ```
 
-Investigate Apache, MySQL, DNS, network connectivity, resource exhaustion and recent configuration changes.
-
-Restore the affected services and investigate the root cause.
-
-## 3. Apache and Nginx
-
-### Q24. What is the difference between Apache and Nginx?
-
-**Answer:**
-
-| Apache | Nginx |
-
-|---|---|
-
-| Process/thread-based architecture | Event-driven architecture |
-
-| Supports `.htaccess` | Does not support `.htaccess` |
-
-| Flexible configuration | Lightweight and efficient |
-
-| Supports multiple MPMs | Uses event-driven worker architecture |
-
-| Commonly used in traditional hosting | Commonly used as a reverse proxy |
-
-### Q25. What is Apache MPM?
-
-**Answer:**
-
-MPM stands for Multi-Processing Module.
-
-Apache supports three main MPM types:
-
-- Prefork: Process-based architecture.
-
-- Worker: Hybrid process and thread-based architecture.
-
-- Event: Event-driven architecture, designed to handle persistent connections efficiently.
-
-### Q26. What is a VirtualHost in Apache?
-
-**Answer:**
-
-VirtualHost allows multiple websites to run on a single server using different domain names or IP addresses.
-
-Example:
-
-```apache
-
-<VirtualHost *:80>
-
-    ServerName example.com
-
-    DocumentRoot /var/www/html/example
-
-    ErrorLog /var/log/httpd/example_error.log
-
-    CustomLog /var/log/httpd/example_access.log combined
-
-</VirtualHost>
-
-```
-
-### Q27. How do you check Apache configuration before restarting?
-
-**Answer:**
-
+### 11. How do you restart a service?
 ```bash
-
-apachectl configtest
-
-httpd -t
-
+systemctl restart httpd
+systemctl status httpd
 ```
 
-### Q28. Apache is consuming 100% CPU. How do you troubleshoot?
-
-**Answer:**
-
-1. Identify high-CPU Apache processes.
-
-2. Check access and error logs.
-
-3. Identify abnormal traffic.
-
-4. Investigate PHP scripts.
-
-5. Check database queries.
-
-6. Review Apache MPM configuration.
-
-7. Check bot traffic and DDoS activity.
-
-8. Apply suitable caching, rate limiting and application optimization.
-
+### 12. How do you check listening ports?
 ```bash
-
-ps -eo pid,ppid,cmd,%cpu,%mem --sort=-%cpu | head
-
-top -H
-
-tail -f /usr/local/apache/logs/error_log
-
+ss -tulnp
 ```
 
-### Q29. What is the difference between reverse proxy and forward proxy?
-
-**Answer:**
-
-- Forward proxy acts on behalf of clients accessing external resources.
-
-- Reverse proxy acts on behalf of backend servers and receives incoming client requests.
-
-Nginx can act as a reverse proxy in front of Apache, PHP-FPM or Node.js.
-
-### Q30. How do you troubleshoot Nginx 502 Bad Gateway?
-
-**Answer:**
-
-A 502 error generally means Nginx received an invalid response or could not communicate successfully with its upstream server.
-
+### 13. How do you check system logs?
 ```bash
-
-systemctl status nginx
-
-systemctl status php-fpm
-
-tail -f /var/log/nginx/error.log
-
-ss -lntp
-
+journalctl -xe
+journalctl -u httpd
+tail -f /var/log/messages
 ```
 
-Possible causes:
-
-- PHP-FPM is stopped.
-
-- Incorrect upstream configuration.
-
-- Socket permission problems.
-
-- Backend application failure.
-
-- Connection problems.
-
-### Q31. What is the difference between HTTP 500, 502, 503 and 504?
-
-**Answer:**
-
-- 500: Internal Server Error.
-
-- 502: Bad Gateway.
-
-- 503: Service Unavailable.
-
-- 504: Gateway Timeout.
-
-### Q32. How would you design a high-traffic web hosting architecture?
-
-**Answer:**
-
-I would separate infrastructure into multiple layers:
-
-1. DNS and CDN.
-
-2. Load balancer.
-
-3. Webserver layer.
-
-4. Application/PHP-FPM layer.
-
-5. Database layer.
-
-6. Redis or Memcached caching.
-
-7. Shared or distributed storage.
-
-8. Centralized monitoring and logging.
-
-9. Backup and disaster recovery.
-
-This improves scalability, availability and fault isolation.
-
-## 4. PHP and PHP-FPM
-
-### Q33. What is PHP-FPM?
-
-**Answer:**
-
-PHP-FPM stands for PHP FastCGI Process Manager.
-
-It manages PHP worker processes and handles PHP requests efficiently by communicating with Apache or Nginx through FastCGI.
-
-### Q34. What is the difference between PHP CLI and PHP-FPM?
-
-**Answer:**
-
-- PHP CLI executes PHP scripts from the command line.
-
-- PHP-FPM handles PHP requests from a webserver.
-
-### Q35. What is the difference between mod_php and PHP-FPM?
-
-**Answer:**
-
-- mod_php runs PHP directly inside Apache.
-
-- PHP-FPM runs PHP in separate managed processes and communicates through FastCGI.
-
-### Q36. How do you troubleshoot a PHP website showing a blank page?
-
-**Answer:**
-
-1. Enable PHP error logging.
-
-2. Check PHP-FPM logs.
-
-3. Check Apache/Nginx error logs.
-
-4. Verify PHP version.
-
-5. Check installed extensions.
-
-6. Check file permissions.
-
-7. Review application logs.
-
-### Q37. How do you check installed PHP extensions?
-
-**Answer:**
-
-```bash
-
-php -m
-
-php -v
-
-php --ini
-
-```
-
-For cPanel EA-PHP:
-
-```bash
-
-/opt/cpanel/ea-php82/root/usr/bin/php -m
-
-```
-
-### Q38. What is PHP compilation?
-
-**Answer:**
-
-PHP compilation means building PHP from source code with the required configuration options and extensions.
-
-Typical steps:
-
-1. Install development dependencies.
-
-2. Download PHP source.
-
-3. Configure required options.
-
-4. Compile using make.
-
-5. Install PHP.
-
-6. Configure PHP-FPM and webserver integration.
-
-7. Verify the installation.
-
-In cPanel environments, EasyApache 4 is generally preferred for managing supported PHP versions and extensions.
-
-## 5. MySQL / MariaDB Administration
-
-### Q39. What is the difference between MyISAM and InnoDB?
-
-**Answer:**
-
-| MyISAM | InnoDB |
-
-|---|---|
-
-| No transaction support | Supports transactions |
-
-| No foreign key support | Supports foreign keys |
-
-| Table-level locking | Row-level locking in normal operations |
-
-| No crash recovery comparable to InnoDB | Supports crash recovery |
-
-| Legacy storage engine | Common default storage engine |
-
-InnoDB is generally preferred for modern transactional applications.
-
-### Q40. What is the InnoDB buffer pool?
-
-**Answer:**
-
-It is a memory area used by InnoDB to cache frequently accessed data and indexes.
-
-It reduces disk I/O and improves database performance.
-
-### Q41. MySQL is consuming 90% of server RAM. How do you troubleshoot?
-
-**Answer:**
-
-First, check memory usage and database processes.
-
-```bash
-
-free -h
-
-ps aux | grep '[m]ysqld'
-
-mysqladmin processlist
-
-```
-
-Then inspect:
-
-```sql
-
-SHOW GLOBAL STATUS LIKE 'Threads_connected';
-
-SHOW VARIABLES LIKE 'max_connections';
-
-SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
-
-SHOW FULL PROCESSLIST;
-
-```
-
-Investigate buffer pool allocation, per-connection buffers, long-running queries, excessive connections and memory leaks.
-
-### Q42. MySQL service is not starting. How do you troubleshoot?
-
-**Answer:**
-
-```bash
-
-systemctl status mariadb
-
-journalctl -u mariadb -xe
-
-tail -100 /var/lib/mysql/*.err
-
-df -h
-
-free -h
-
-```
-
-Check disk space, memory, permissions, configuration errors and InnoDB problems.
-
-### Q43. How do you identify slow MySQL queries?
-
-**Answer:**
-
-```sql
-
-SHOW FULL PROCESSLIST;
-
-SHOW GLOBAL STATUS;
-
-SHOW VARIABLES LIKE 'slow_query_log';
-
-```
-
-Enable slow query logging:
-
-```sql
-
-SET GLOBAL slow_query_log = ON;
-
-SET GLOBAL long_query_time = 2;
-
-```
-
-### Q44. What is an InnoDB deadlock?
-
-**Answer:**
-
-A deadlock happens when two or more transactions wait for locks held by each other, creating a circular dependency.
-
-MySQL detects the deadlock and rolls back one transaction.
-
-```sql
-
-SHOW ENGINE INNODB STATUS\G
-
-```
-
-### Q45. What is database indexing?
-
-**Answer:**
-
-An index is a data structure that helps MySQL locate records without scanning the entire table.
-
-It improves SELECT performance but requires additional storage and can increase INSERT, UPDATE and DELETE overhead.
-
-```sql
-
-EXPLAIN SELECT * FROM users WHERE email='test@example.com';
-
-```
-
-### Q46. What is the difference between MySQL replication and clustering?
-
-**Answer:**
-
-- Replication copies database changes between servers.
-
-- Clustering allows multiple nodes to work together for availability and/or scalability.
-
-Examples:
-
-- MySQL asynchronous replication.
-
-- MySQL Group Replication.
-
-- MariaDB Galera Cluster.
-
-### Q47. How do you troubleshoot MySQL replication lag?
-
-**Answer:**
-
-```sql
-
-SHOW REPLICA STATUS\G
-
-```
-
-For older MySQL versions:
-
-```sql
-
-SHOW SLAVE STATUS\G
-
-```
-
-Investigate long-running transactions, slow queries, network latency, replication errors, insufficient resources and disk I/O bottlenecks.
-
-### Q48. What is the difference between MySQL connection and query?
-
-**Answer:**
-
-A connection represents a client session connected to MySQL.
-
-A query is an SQL statement executed through that connection.
-
-One connection can execute multiple queries.
-
-### Q49. MySQL crashes every day at the same time. What do you investigate?
-
-**Answer:**
-
-I would correlate the crash time with scheduled jobs.
-
-```bash
-
-journalctl -u mariadb
-
-crontab -l
-
-ls -lah /etc/cron*
-
-grep -iE 'error|crash|oom|killed' /var/log/messages
-
-```
-
-Investigate backups, scheduled reports, maintenance jobs, OOM events and disk exhaustion.
-
-## 6. Exim and Mail Server Administration
-
-### Q50. How does email delivery work?
-
-**Answer:**
-
-1. Sender submits an email using SMTP.
-
-2. Exim accepts the message.
-
-3. Exim performs routing and DNS lookups.
-
-4. The destination MX record is identified.
-
-5. Exim connects to the destination SMTP server.
-
-6. The receiving server accepts, rejects or defers the message.
-
-### Q51. What is the difference between SMTP, IMAP and POP3?
-
-**Answer:**
-
-| Protocol | Port | Purpose |
-
-|---|---:|---|
-
-| SMTP | 25 | Server-to-server mail transfer |
-
-| SMTP Submission | 587 | Authenticated sending |
-
-| SMTPS | 465 | SMTP over implicit TLS |
-
-| IMAP | 143 | Email synchronization |
-
-| IMAPS | 993 | Secure email synchronization |
-
-| POP3 | 110 | Email retrieval |
-
-| POP3S | 995 | Secure email retrieval |
-
-### Q52. How do you check the Exim mail queue?
-
-**Answer:**
-
-```bash
-
-exim -bp
-
-exim -bpc
-
-```
-
-### Q53. How do you identify spam-sending accounts?
-
-**Answer:**
-
-```bash
-
-exim -bp
-
-grep 'cwd=' /var/log/exim_mainlog
-
-grep 'U=username' /var/log/exim_mainlog
-
-```
-
-Investigate compromised accounts, PHP scripts, cron jobs, suspicious files and unauthorized SMTP authentication.
-
-### Q54. What are SPF, DKIM and DMARC?
-
-**Answer:**
-
-- SPF: Specifies which mail servers are authorized to send emails for a domain.
-
-- DKIM: Adds a cryptographic signature to outgoing emails.
-
-- DMARC: Defines how receiving servers should handle messages that fail SPF/DKIM alignment and provides reporting.
-
-### Q55. An entire server IP is blacklisted due to spam. What do you do?
-
-**Answer:**
-
-1. Identify the blacklist.
-
-2. Check Exim mail queue.
-
-3. Identify the sending account.
-
-4. Analyze Exim logs.
-
-5. Check compromised scripts and credentials.
-
-6. Stop unauthorized email activity.
-
-7. Clean the compromised application.
-
-8. Secure credentials.
-
-9. Verify SPF, DKIM, DMARC and reverse DNS.
-
-10. Request delisting after remediation.
-
-### Q56. A customer cannot receive emails. What do you check?
-
-**Answer:**
-
-1. MX records.
-
-2. DNS resolution.
-
-3. Exim and Dovecot status.
-
-4. Mail queue.
-
-5. Exim reject logs.
-
-6. Disk space and inodes.
-
-7. Firewall ports.
-
-8. Mail routing configuration.
-
-## 7. Linux Security and Hardening
-
-### Q57. What steps do you follow to secure a Linux server?
-
-**Answer:**
-
-1. Disable direct root SSH login.
-
-2. Use SSH key authentication.
-
-3. Configure firewall rules.
-
-4. Install security updates.
-
-5. Configure Fail2ban or CSF.
-
-6. Install malware detection tools.
-
-7. Disable unused services.
-
-8. Configure proper file permissions.
-
-9. Enable audit logging.
-
-10. Configure regular backups.
-
-11. Monitor suspicious login attempts.
-
-### Q58. What is SELinux? Explain its modes.
-
-**Answer:**
-
-SELinux is a Linux security mechanism that enforces mandatory access control policies.
+### 14. What is SELinux?
+SELinux stands for Security-Enhanced Linux. It provides an additional security layer by enforcing access control policies.
 
 Three modes:
-
 - Enforcing: Policies are enforced.
-
 - Permissive: Violations are logged but not blocked.
-
 - Disabled: SELinux is disabled.
 
+Commands:
 ```bash
-
 getenforce
-
 sestatus
-
 setenforce 0
-
 setenforce 1
-
 ```
 
-### Q59. What is the principle of least privilege?
-
-**Answer:**
-
-Users and applications should receive only the minimum permissions necessary to perform their tasks.
-
-### Q60. How do you identify failed SSH login attempts?
-
-**Answer:**
-
-On RHEL-based systems:
-
+### 15. How do you create a user with sudo access?
+For RHEL/AlmaLinux:
 ```bash
+useradd david
+passwd david
+usermod -aG wheel david
+```
 
+For Ubuntu:
+```bash
+useradd david
+passwd david
+usermod -aG sudo david
+```
+
+### 16. How do you check failed login attempts?
+```bash
+lastb
 grep "Failed password" /var/log/secure
-
-lastb
-
-last
-
 ```
 
-On Ubuntu/Debian:
-
+On Ubuntu:
 ```bash
-
 grep "Failed password" /var/log/auth.log
-
 ```
 
-### Q61. How do you perform a Linux security audit?
+### 17. What is the difference between cron and systemd timers?
+Cron is used to schedule recurring jobs. Systemd timers schedule tasks through systemd and provide service management and logging integration.
 
-**Answer:**
-
-I would check:
-
-- SSH configuration.
-
-- User and sudo permissions.
-
-- Open ports.
-
-- Firewall rules.
-
-- Running services.
-
-- OS security patches.
-
-- SUID/SGID files.
-
-- Suspicious processes.
-
-- Authentication logs.
-
-- File permissions.
-
+### 18. How do you schedule a cron job?
 ```bash
-
-ss -tulnp
-
-lastb
-
-last
-
-getent passwd
-
-find / -perm -4000 -type f 2>/dev/null
-
-systemctl --type=service --state=running
-
+crontab -e
 ```
 
-### Q62. A production server is compromised. What is your incident response procedure?
-
-**Answer:**
-
-1. Identify the security incident.
-
-2. Assess the scope and impact.
-
-3. Isolate the affected server if necessary.
-
-4. Preserve logs and evidence.
-
-5. Identify the attack vector.
-
-6. Remove unauthorized access and persistence.
-
-7. Patch the vulnerability.
-
-8. Rotate compromised credentials.
-
-9. Restore from a verified clean backup if required.
-
-10. Monitor for reinfection.
-
-11. Document the incident and preventive actions.
-
-### Q63. How do you check suspicious cron jobs and processes?
-
-**Answer:**
-
+Example: Run a script every day at midnight.
 ```bash
-
-ps auxf
-
-crontab -l
-
-ls -lah /etc/cron*
-
-find /tmp -type f -executable
-
+0 0 * * * /root/backup.sh
 ```
 
-Also check individual user crontabs and suspicious systemd services.
+### 19. What is the difference between RPM and DPKG?
+- RPM is used to manage packages on RHEL-based distributions.
+- DPKG is used to manage packages on Debian-based distributions.
 
-## 8. Virtualization and Cloud Platforms
+### 20. What is the difference between YUM, DNF, and APT?
+- YUM and DNF are package managers used in RHEL-based distributions.
+- APT is used in Debian and Ubuntu.
+- DNF is the modern successor to YUM.
 
-### Q64. What is virtualization?
+### 21. How do you check the Linux kernel version?
+```bash
+uname -r
+uname -a
+```
 
-**Answer:**
+### 22. How do you check mounted filesystems?
+```bash
+mount
+findmnt
+df -h
+```
 
-Virtualization allows multiple virtual machines to run on one physical server using a hypervisor.
+### 23. How do you check running processes?
+```bash
+ps aux
+ps -ef
+```
 
-### Q65. Explain KVM, VMware and Proxmox.
+### 24. How do you kill a process?
+```bash
+kill PID
+kill -9 PID
+```
+Use SIGKILL only when normal termination does not work.
 
-**Answer:**
-
-- KVM: Linux kernel-based virtualization technology.
-
-- VMware ESXi: Enterprise bare-metal hypervisor.
-
-- Proxmox: Virtualization management platform supporting KVM and LXC.
-
-### Q66. What is the difference between Type 1 and Type 2 hypervisors?
-
-**Answer:**
-
-- Type 1 runs directly on physical hardware.
-
-- Type 2 runs on top of a host operating system.
-
-Examples:
-
-- Type 1: VMware ESXi.
-
-- Type 2: VirtualBox and VMware Workstation.
-
-### Q67. What is the difference between VPS and a dedicated server?
-
-**Answer:**
-
-- VPS: A virtual machine with allocated resources on a physical server.
-
-- Dedicated server: An entire physical server allocated to one customer.
-
-### Q68. How do you provision a VM?
-
-**Answer:**
-
-1. Select the operating system.
-
-2. Allocate CPU and RAM.
-
-3. Configure storage.
-
-4. Assign network interface and IP.
-
-5. Configure hostname.
-
-6. Install the OS.
-
-7. Configure SSH and firewall.
-
-8. Apply security updates.
-
-9. Configure monitoring and backups.
-
-### Q69. A VM is experiencing poor performance. How do you troubleshoot?
-
-**Answer:**
-
-Inside the VM:
+### 25. What is the difference between chmod and chown?
+- chmod changes file or directory permissions.
+- chown changes file or directory ownership.
 
 ```bash
+chmod 755 file
+chown user:group file
+```
 
-top
+### 26. What is the difference between a soft reboot and a hard reboot?
+A normal reboot shuts down services and restarts the operating system cleanly. A hard reboot forces a restart and may cause data loss or filesystem issues.
 
+### 27. What is swap memory?
+Swap is disk space used as virtual memory when physical RAM is insufficient. It is slower than RAM.
+
+```bash
 free -h
-
-vmstat 1 5
-
-iostat -xz 1 5
-
+swapon --show
 ```
 
-At the hypervisor level, investigate CPU contention, memory overcommitment, ballooning, storage latency and network congestion.
+### 28. How do you check server logs for an out-of-memory event?
+```bash
+journalctl -k | grep -i oom
+dmesg | grep -i kill
+```
 
-### Q70. What are the important AWS services for a Linux administrator?
+### 29. What is SSH?
+SSH stands for Secure Shell. It is used to securely access and manage remote Linux servers.
 
-**Answer:**
+Default port: 22.
 
-| AWS service | Purpose |
+### 30. How do you check SSH service status?
+```bash
+systemctl status sshd
+```
 
+## 2. Windows Server Administration
+
+### 31. What is Windows Server?
+Windows Server is a Microsoft operating system used to manage users, networks, applications, file sharing, Active Directory, and other server services.
+
+### 32. What is Active Directory?
+Active Directory is a Microsoft directory service used to centrally manage users, computers, groups, authentication, and permissions.
+
+### 33. What is DNS in Windows Server?
+DNS resolves domain names into IP addresses. Windows Server can provide DNS services for internal networks and domain environments.
+
+### 34. What is DHCP?
+DHCP automatically assigns IP addresses and other network configuration details to client devices.
+
+### 35. What is Group Policy?
+Group Policy is used to centrally manage user and computer configurations, including password policies, security settings, and software restrictions.
+
+### 36. How do you check IP configuration in Windows?
+```powershell
+ipconfig /all
+```
+
+### 37. How do you check network connectivity in Windows?
+```powershell
+ping 8.8.8.8
+tracert google.com
+nslookup google.com
+```
+
+### 38. How do you check running services in Windows?
+```powershell
+Get-Service
+```
+
+### 39. How do you check listening ports in Windows?
+```powershell
+netstat -ano
+```
+
+### 40. What is RDP?
+RDP stands for Remote Desktop Protocol. It allows administrators to remotely access and manage Windows servers.
+
+Default port: TCP 3389.
+
+### 41. How do you restart a Windows service?
+```powershell
+Restart-Service -Name "ServiceName"
+```
+
+### 42. How do you check Windows event logs?
+```powershell
+Get-EventLog -LogName System -Newest 20
+```
+
+## 3. Web Hosting and Control Panels
+
+### 43. What is cPanel?
+cPanel is a web hosting control panel used to manage websites, email accounts, databases, FTP, domains, and SSL certificates.
+
+### 44. What is WHM?
+WHM stands for Web Host Manager. It is used for server-level administration, account creation, package management, and hosting account management.
+
+### 45. What is Plesk?
+Plesk is a web hosting control panel used to manage websites, domains, email accounts, databases, DNS, and SSL certificates.
+
+### 46. What is DirectAdmin?
+DirectAdmin is a lightweight hosting control panel used to manage websites, email accounts, DNS, databases, and FTP.
+
+### 47. What is the difference between cPanel, Plesk, and DirectAdmin?
+- cPanel: Popular Linux hosting control panel with WHM for server administration.
+- Plesk: Supports Linux and Windows hosting environments.
+- DirectAdmin: Lightweight Linux hosting control panel with Admin, Reseller, and User levels.
+
+### 48. What is Apache?
+Apache is an open-source web server used to serve websites over HTTP and HTTPS.
+
+### 49. What is Nginx?
+Nginx is a high-performance web server that can also work as a reverse proxy, load balancer, and caching server.
+
+### 50. What is IIS?
+IIS stands for Internet Information Services. It is Microsoft's web server used to host websites and applications on Windows Server.
+
+### 51. What is the difference between Apache and Nginx?
+- Apache commonly uses a process/thread-based architecture.
+- Nginx uses an event-driven architecture.
+- Nginx is commonly used as a reverse proxy and load balancer.
+- Apache supports .htaccess, while Nginx does not natively support it.
+
+### 52. What is PHP-FPM?
+PHP-FPM stands for PHP FastCGI Process Manager. It manages PHP worker processes and executes PHP applications efficiently.
+
+### 53. What is a virtual host?
+A virtual host allows multiple websites to run on the same web server using different domain names or IP addresses.
+
+### 54. How do you test Apache configuration?
+RHEL/AlmaLinux:
+```bash
+httpd -t
+systemctl status httpd
+```
+
+Ubuntu/Debian:
+```bash
+apachectl configtest
+systemctl status apache2
+```
+
+### 55. How do you test Nginx configuration?
+```bash
+nginx -t
+systemctl status nginx
+```
+
+### 56. What is a 500 Internal Server Error?
+It indicates an internal server-side error. Possible causes include PHP errors, incorrect permissions, application errors, or configuration problems.
+
+### 57. What is the difference between 403 and 404 errors?
+- 403: Access to the requested resource is forbidden.
+- 404: Requested resource was not found.
+
+### 58. What is a 502 Bad Gateway error?
+It occurs when a proxy server receives an invalid response from an upstream server, such as PHP-FPM or an application backend.
+
+### 59. What is a 503 Service Unavailable error?
+It indicates that the server is temporarily unable to handle requests due to maintenance, overload, or unavailable backend services.
+
+### 60. What is a reverse proxy?
+A reverse proxy receives client requests and forwards them to backend servers. Nginx and Apache can work as reverse proxies.
+
+### 61. What is load balancing?
+Load balancing distributes incoming traffic across multiple servers to improve availability, performance, and scalability.
+
+### 62. What is SSL/TLS?
+SSL/TLS encrypts communication between a client and a server. HTTPS uses TLS to protect website traffic.
+
+### 63. What is a wildcard SSL certificate?
+A wildcard SSL certificate secures a domain and its first-level subdomains, for example example.com and shop.example.com.
+
+### 64. How do you check an SSL certificate?
+```bash
+openssl s_client -connect example.com:443 -servername example.com
+```
+
+## 4. Mail Server Administration
+
+### 65. How does a mail server work?
+1. The sender creates an email in an email client.
+2. The email client submits it to the outgoing SMTP server.
+3. The sending mail server checks the recipient domain's MX record.
+4. DNS resolves the recipient mail server.
+5. The sending server connects to the recipient server using SMTP.
+6. The recipient server accepts and stores the email.
+7. The recipient accesses the email using IMAP or POP3.
+
+### 66. What is SMTP?
+SMTP stands for Simple Mail Transfer Protocol. It is used to send and relay emails between mail servers and from email clients to mail servers.
+
+### 67. What is IMAP?
+IMAP is used to access and synchronize emails stored on the mail server across multiple devices.
+
+### 68. What is POP3?
+POP3 is used to retrieve emails from a mail server, generally by downloading them to an email client.
+
+### 69. What is the difference between SMTP, IMAP, and POP3?
+- SMTP: Used to send emails.
+- IMAP: Used to access and synchronize emails.
+- POP3: Used to retrieve emails, usually by downloading them.
+
+### 70. What are the important mail server ports?
+
+| Protocol | Port | Purpose |
+|---|---:|---|
+| SMTP | 25 | Server-to-server email transfer |
+| SMTP Submission | 587 | Client email submission |
+| SMTPS | 465 | SMTP over implicit TLS |
+| POP3 | 110 | Retrieve emails |
+| POP3S | 995 | Secure POP3 |
+| IMAP | 143 | Access emails |
+| IMAPS | 993 | Secure IMAP |
+
+### 71. What is an MX record?
+An MX record specifies which mail server receives emails for a domain.
+
+```bash
+dig MX example.com
+```
+
+### 72. What are SPF, DKIM, and DMARC?
+- SPF: Specifies which servers are authorized to send emails for a domain.
+- DKIM: Adds a cryptographic signature to outgoing emails.
+- DMARC: Defines how receiving servers should handle emails that fail SPF/DKIM alignment and provides reporting.
+
+### 73. What is an email queue, and how do you check the Exim mail queue?
+An email queue stores emails that are waiting to be delivered or retried.
+
+In Exim:
+```bash
+exim -bp
+exim -bpc
+```
+
+### 74. What is a mail bounce?
+A bounce occurs when an email cannot be delivered to the recipient.
+
+Common reasons:
+- Invalid recipient address.
+- Recipient mailbox full.
+- Destination server rejecting the email.
+- IP address blacklisted.
+- SPF/DKIM/DMARC failure.
+- DNS or routing issues.
+
+### 75. How do you troubleshoot emails not being delivered?
+1. Check whether the email is present in the mail queue.
+2. Check Exim service status.
+3. Check mail logs.
+4. Verify MX records.
+5. Check SPF, DKIM, and DMARC.
+6. Check server IP reputation and blacklists.
+7. Verify firewall and SMTP connectivity.
+8. Review the exact delivery error.
+
+Commands:
+```bash
+systemctl status exim
+exim -bp
+tail -f /var/log/exim_mainlog
+dig MX example.com
+```
+
+### 76. What is the difference between Exim and Postfix?
+Both are Mail Transfer Agents (MTAs).
+- Exim is commonly used in cPanel hosting environments.
+- Postfix is widely used in Linux mail server environments.
+- Both handle email routing and delivery.
+
+### 77. What is a PTR record?
+A PTR record performs reverse DNS resolution, mapping an IP address to a hostname. It is important for mail server reputation and email delivery.
+
+### 78. What happens if SMTP port 25 is blocked?
+Mail servers may be unable to deliver emails directly to external mail servers. We need to check firewall rules, cloud provider restrictions, and network connectivity.
+
+### 79. What is a Mail Transfer Agent?
+An MTA is software responsible for transferring emails between mail servers. Examples include Exim and Postfix.
+
+### 80. What is a Mail Delivery Agent?
+An MDA delivers incoming emails to the recipient's mailbox. Dovecot can provide mailbox delivery and access services.
+
+### 81. What is greylisting?
+Greylisting temporarily rejects an email from an unfamiliar sender. A legitimate sending server retries delivery later, after which the message may be accepted.
+
+### 82. How do you check mail logs?
+```bash
+tail -f /var/log/exim_mainlog
+tail -f /var/log/maillog
+```
+
+## 5. DNS, Networking and Routing
+
+### 83. What is DNS?
+DNS stands for Domain Name System. It translates domain names into IP addresses.
+
+### 84. Explain different DNS records.
+
+| Record | Purpose |
 |---|---|
+| A | Domain to IPv4 |
+| AAAA | Domain to IPv6 |
+| MX | Mail server |
+| CNAME | Alias record |
+| TXT | Text verification, SPF, DKIM |
+| NS | Authoritative nameserver |
+| PTR | Reverse DNS |
+| SOA | DNS zone information |
+| SRV | Service location |
 
-| EC2 | Virtual servers |
+### 85. What happens when you type a domain name in a browser?
+The browser checks its DNS cache. If necessary, it queries a recursive DNS resolver to obtain the IP address. It then connects to the destination server and sends an HTTP or HTTPS request.
 
-| EBS | Block storage |
+### 86. What is the difference between public IP and private IP?
+- Public IP: Used for communication over the internet.
+- Private IP: Used inside private networks.
 
-| S3 | Object storage |
+Private IPv4 ranges:
+- 10.0.0.0/8
+- 172.16.0.0/12
+- 192.168.0.0/16
 
-| VPC | Network isolation |
+### 87. What is NAT?
+NAT stands for Network Address Translation. It translates private IP addresses into public IP addresses and vice versa.
 
-| Security Groups | Instance-level firewall |
+### 88. What is a gateway?
+A gateway is a network device or router that forwards traffic from one network to another.
 
-| IAM | Identity and access management |
+### 89. What is routing?
+Routing is the process of selecting a network path for forwarding packets between different networks.
 
-| CloudWatch | Monitoring and logs |
+```bash
+ip route
+route -n
+```
 
-| Route 53 | DNS management |
+### 90. What is the difference between TCP and UDP?
+- TCP is connection-oriented and provides reliable delivery.
+- UDP is connectionless and does not guarantee delivery.
+- TCP is used for SSH, HTTP, HTTPS, and SMTP.
+- UDP is commonly used for DNS queries, streaming, and VoIP.
 
-| ELB | Load balancing |
+### 91. What is the difference between IPv4 and IPv6?
+IPv4 uses 32-bit addresses, while IPv6 uses 128-bit addresses and provides a much larger address space.
 
-### Q71. What is the difference between Security Groups and Network ACLs?
-
-**Answer:**
-
-- Security Groups are stateful firewalls attached to network interfaces.
-
-- Network ACLs are stateless firewalls applied at the subnet level.
-
-### Q72. An AWS EC2 instance is unreachable. How do you troubleshoot?
-
-**Answer:**
-
-1. Check instance state.
-
-2. Check system and instance status checks.
-
-3. Check Security Group rules.
-
-4. Check Network ACLs.
-
-5. Check route tables.
-
-6. Verify Internet Gateway or NAT configuration.
-
-7. Check Elastic IP association.
-
-8. Check OS firewall.
-
-9. Verify SSH service.
-
-10. Use console or recovery access if required.
-
-### Q73. What is the difference between vertical and horizontal scaling?
-
-**Answer:**
-
-- Vertical scaling: Increase CPU, RAM or storage on an existing server.
-
-- Horizontal scaling: Add more servers to distribute the workload.
-
-Horizontal scaling is useful for high-availability and distributed application environments.
-
-## 9. High Availability, Backup and Disaster Recovery
-
-### Q74. What is High Availability?
-
-**Answer:**
-
-High Availability ensures that services remain accessible even when individual infrastructure components fail.
-
-Common technologies:
-
-- Load balancers.
-
-- Keepalived and VRRP.
-
-- Pacemaker and Corosync.
-
-- Database replication.
-
-- Redundant network paths.
-
-- Replicated storage.
-
-### Q75. What is the difference between RTO and RPO?
-
-**Answer:**
-
-- RTO: Maximum acceptable time to restore a service.
-
-- RPO: Maximum acceptable data loss measured in time.
+### 92. What is a subnet mask?
+A subnet mask identifies the network and host portions of an IPv4 address.
 
 Example:
+```text
+IP:          192.168.1.10
+Subnet Mask: 255.255.255.0
+CIDR:        /24
+```
 
-RTO = 1 hour.
-
-RPO = 15 minutes.
-
-The service should be restored within one hour, and data loss should not exceed 15 minutes.
-
-### Q76. How would you design a disaster recovery strategy?
-
-**Answer:**
-
-1. Regular full and incremental backups.
-
-2. Offsite backup storage.
-
-3. Database backup consistency checks.
-
-4. Backup encryption.
-
-5. Retention policies.
-
-6. Separate backup credentials.
-
-7. Recovery documentation.
-
-8. Regular disaster recovery testing.
-
-9. Defined RTO and RPO.
-
-10. Backup failure monitoring.
-
-### Q77. What is the difference between backup and snapshot?
-
-**Answer:**
-
-- Backup is a separate copy of data that can be used for recovery.
-
-- Snapshot captures the state of a storage volume or system at a particular point in time.
-
-Snapshots are useful for quick recovery but should not be the only backup strategy.
-
-## 10. Automation and Scripting
-
-### Q78. How do you automate repetitive server administration tasks?
-
-**Answer:**
-
-I use Bash scripting, cron jobs, Ansible and monitoring integrations.
+### 93. What is a firewall?
+A firewall controls incoming and outgoing network traffic based on security rules.
 
 Examples:
+- CSF
+- Firewalld
+- UFW
+- iptables
+- AWS Security Groups
 
-- Automated backups.
+### 94. How do you check whether a port is open?
+```bash
+ss -tulnp
+nc -zv example.com 443
+telnet example.com 25
+```
 
-- Disk utilization alerts.
+### 95. What are the important server ports?
 
-- Service availability checks.
+| Service | Port |
+|---|---:|
+| FTP | 20, 21 |
+| SSH | 22 |
+| SMTP | 25 |
+| DNS | 53 TCP/UDP |
+| DHCP | 67, 68 |
+| HTTP | 80 |
+| POP3 | 110 |
+| NTP | 123 |
+| IMAP | 143 |
+| HTTPS | 443 |
+| SMTPS | 465 |
+| SMTP Submission | 587 |
+| MySQL | 3306 |
+| RDP | 3389 |
+| PostgreSQL | 5432 |
+| Redis | 6379 |
+| IMAPS | 993 |
+| POP3S | 995 |
+| cPanel | 2082, 2083 |
+| WHM | 2086, 2087 |
+| Plesk | 8443 |
+| DirectAdmin | 2222 |
 
-- Log rotation.
-
-- Security audits.
-
-- Package updates.
-
-- Server provisioning.
-
-### Q79. How do you write a script to monitor disk usage?
-
-**Answer:**
+### 96. What is traceroute?
+Traceroute identifies the network hops between the source and destination.
 
 ```bash
+traceroute google.com
+```
 
+### 97. What is the difference between ping and traceroute?
+- Ping checks whether a destination is reachable and measures latency.
+- Traceroute identifies the network path and intermediate hops.
+
+### 98. How do you troubleshoot a website that is not accessible?
+1. Check DNS resolution.
+2. Ping the server IP.
+3. Check network routing.
+4. Verify ports 80 and 443.
+5. Check firewall rules.
+6. Check Apache/Nginx status.
+7. Verify SSL certificates.
+8. Check web server logs.
+
+Commands:
+```bash
+dig example.com
+ping example.com
+traceroute example.com
+curl -I https://example.com
+ss -tulnp
+```
+
+### 99. What is the difference between DNS and DHCP?
+DNS resolves domain names into IP addresses. DHCP automatically assigns IP addresses and network configuration to client devices.
+
+### 100. What is a DNS propagation delay?
+It is the time taken for DNS changes to become visible across recursive DNS resolvers. Cached records and TTL values affect how quickly changes are seen.
+
+### 101. What is the difference between authoritative and recursive DNS servers?
+- Authoritative DNS servers provide the actual DNS records for a domain.
+- Recursive DNS resolvers retrieve answers on behalf of clients by querying other DNS servers when needed.
+
+## 6. MySQL and Database Administration
+
+### 102. What is MySQL?
+MySQL is an open-source relational database management system used to store and manage application data.
+
+### 103. How do you check MySQL service status?
+```bash
+systemctl status mariadb
+```
+
+Or:
+```bash
+systemctl status mysqld
+```
+
+### 104. How do you check MySQL processes?
+```sql
+SHOW PROCESSLIST;
+```
+
+### 105. What is a slow query?
+A slow query is a database query that takes longer than expected to execute. It can affect application performance.
+
+### 106. How do you troubleshoot high MySQL CPU usage?
+1. Check server CPU and memory.
+2. Check MySQL process list.
+3. Identify long-running queries.
+4. Check slow query logs.
+5. Review indexes and query execution plans.
+6. Check database connections and configuration.
+
+### 107. What is MySQL replication?
+MySQL replication copies data from a source server to one or more replica servers. It is used for high availability, read scaling, and data redundancy.
+
+### 108. What is the difference between mysqldump and physical backup?
+- mysqldump creates a logical SQL backup.
+- Physical backup copies database files or uses database-aware physical backup tools.
+
+### 109. How do you take a MySQL backup?
+```bash
+mysqldump -u root -p database_name > backup.sql
+```
+
+Restore:
+```bash
+mysql -u root -p database_name < backup.sql
+```
+
+### 110. What is the difference between MyISAM and InnoDB?
+- MyISAM does not support transactions or foreign keys.
+- InnoDB supports transactions, foreign keys, and row-level locking.
+- InnoDB provides crash recovery and is commonly preferred for transactional applications.
+
+### 111. What is a database index?
+An index improves data retrieval speed by allowing the database to locate records more efficiently. However, indexes require additional storage and can increase the cost of INSERT, UPDATE, and DELETE operations.
+
+### 112. What is a database transaction?
+A transaction is a group of database operations treated as a single unit. In InnoDB, transactions follow ACID properties: Atomicity, Consistency, Isolation, and Durability.
+
+## 7. FTP and File Transfer
+
+### 113. What is FTP?
+FTP stands for File Transfer Protocol. It is used to transfer files between a client and server.
+
+### 114. What is the difference between FTP, FTPS, and SFTP?
+- FTP: Standard file transfer protocol.
+- FTPS: FTP secured using TLS/SSL.
+- SFTP: File transfer over SSH.
+
+### 115. What are FTP active and passive modes?
+- Active mode: The server initiates the data connection to the client.
+- Passive mode: The client initiates both control and data connections.
+
+Passive mode is commonly preferred because it works better with NAT and client-side firewalls.
+
+### 116. How do you troubleshoot FTP connection issues?
+1. Check FTP service status.
+2. Verify firewall ports.
+3. Check passive port range.
+4. Verify username and password.
+5. Check directory permissions.
+6. Review FTP logs.
+
+### 117. What is the default FTP port?
+TCP 21 is the FTP control port. TCP 20 is traditionally used for data transfer in active FTP mode.
+
+## 8. AWS and Cloud Infrastructure
+
+### 118. What is AWS?
+AWS stands for Amazon Web Services. It is a cloud computing platform that provides virtual servers, storage, networking, databases, and other infrastructure services.
+
+### 119. What is EC2?
+EC2 provides virtual servers in AWS. We can launch, configure, manage, and scale server instances.
+
+### 120. What is an EBS volume?
+EBS is block storage used with EC2 instances. It can be used for operating systems, applications, and databases.
+
+### 121. What is S3?
+S3 is an object storage service used to store backups, files, images, logs, and static website content.
+
+### 122. What is a Security Group?
+A Security Group acts as a virtual firewall for AWS resources. It controls inbound and outbound traffic.
+
+### 123. What is a VPC?
+A Virtual Private Cloud provides an isolated virtual network in AWS where we can launch and manage resources.
+
+### 124. What is the difference between public and private subnets?
+- Public subnet: Has a route to an Internet Gateway.
+- Private subnet: Does not have a direct route to an Internet Gateway for general internet access. It may use NAT for outbound internet connectivity.
+
+### 125. What is an Elastic IP?
+An Elastic IP is a static public IPv4 address that can be associated with AWS resources such as EC2 instances.
+
+### 126. What is an Application Load Balancer?
+An Application Load Balancer distributes HTTP/HTTPS traffic across multiple targets, such as EC2 instances.
+
+### 127. What is AWS CloudWatch?
+CloudWatch monitors AWS resources and applications using metrics, logs, dashboards, and alarms.
+
+### 128. How do you troubleshoot an EC2 instance that is not accessible?
+1. Check EC2 instance status.
+2. Check system and instance status checks.
+3. Verify Security Group rules.
+4. Check Network ACLs and route tables.
+5. Verify public/private IP configuration.
+6. Check SSH or RDP service.
+7. Review system logs and cloud monitoring.
+
+### 129. What is IAM in AWS?
+IAM stands for Identity and Access Management. It controls access to AWS services and resources through users, roles, groups, and policies.
+
+### 130. What is an Internet Gateway?
+An Internet Gateway allows communication between a VPC and the internet when appropriate routes and security rules are configured.
+
+### 131. What is a NAT Gateway?
+A NAT Gateway allows resources in a private subnet to initiate outbound internet connections without accepting unsolicited inbound internet connections.
+
+## 9. Virtualization Technologies
+
+### 132. What is virtualization?
+Virtualization allows multiple virtual machines to run on a single physical server using a hypervisor.
+
+### 133. What is a hypervisor?
+A hypervisor is software that creates and manages virtual machines.
+
+### 134. What is the difference between Type 1 and Type 2 hypervisors?
+- Type 1: Runs directly on physical hardware. Examples: VMware ESXi and Hyper-V.
+- Type 2: Runs on top of an operating system. Examples: VirtualBox and VMware Workstation.
+
+### 135. What is VMware ESXi?
+VMware ESXi is a Type 1 hypervisor used to create and manage virtual machines.
+
+### 136. What is KVM?
+KVM stands for Kernel-based Virtual Machine. It is a Linux virtualization technology that allows Linux systems to run virtual machines.
+
+### 137. What is Proxmox?
+Proxmox VE is an open-source virtualization platform supporting KVM virtual machines and LXC containers.
+
+### 138. What is the difference between a snapshot and a backup?
+- Snapshot: Captures a point-in-time state of a virtual machine or disk.
+- Backup: Creates a recoverable copy of data or the entire system.
+
+A snapshot should not be treated as a replacement for a proper backup.
+
+### 139. What is a virtual machine?
+A virtual machine is a software-based computer that runs its own operating system and applications using virtualized hardware resources.
+
+### 140. What is the difference between a virtual machine and a container?
+- Virtual machines run separate guest operating systems.
+- Containers share the host operating system kernel.
+- Containers are generally lighter and faster to start.
+- VMs provide stronger operating system isolation.
+
+## 10. Shell Scripting and PHP
+
+### 141. What is Shell scripting?
+Shell scripting is used to automate Linux administration tasks such as backups, monitoring, log analysis, and service management.
+
+### 142. Write a simple shell script to check disk usage.
+```bash
 #!/bin/bash
 
-THRESHOLD=85
+DISK=$(df -h / | awk 'NR==2 {print $5}' | tr -d '%')
 
-df -P -x tmpfs -x devtmpfs | awk -v threshold="$THRESHOLD" '
-
-NR > 1 {
-
-    usage = $5
-
-    gsub("%", "", usage)
-
-    if (usage >= threshold) {
-
-        print "WARNING: Disk usage on " $6 " is " usage "%"
-
-    }
-
-}'
-
+if [ "$DISK" -gt 80 ]; then
+    echo "Warning: Disk usage is above 80%"
+else
+    echo "Disk usage is normal"
+fi
 ```
 
-For production, add logging, alert notifications and suitable filesystem exclusions.
-
-### Q80. What is Ansible?
-
-**Answer:**
-
-Ansible is an automation and configuration management tool.
-
-It uses SSH to manage Linux systems without requiring a traditional agent on managed nodes.
-
-Common use cases:
-
-- Package installation.
-
-- User management.
-
-- Configuration deployment.
-
-- Security hardening.
-
-- Service management.
-
-- Server provisioning.
-
-### Q81. What is idempotency in Ansible?
-
-**Answer:**
-
-Idempotency means running the same automation multiple times produces the same desired system state without unnecessary changes.
+### 143. How do you schedule a shell script?
+```bash
+crontab -e
+```
 
 Example:
-
-```yaml
-
-- name: Install Apache
-
-  ansible.builtin.package:
-
-    name: httpd
-
-    state: present
-
+```bash
+*/5 * * * * /root/check_disk.sh
 ```
 
-### Q82. What is the difference between cron and systemd timers?
-
-**Answer:**
-
-- Cron schedules commands using time-based expressions.
-
-- Systemd timers schedule and trigger systemd services.
-
-Systemd timers provide integration with service dependencies, logging and systemd management.
-
-## 11. Monitoring and Performance Engineering
-
-### Q83. What is proactive server monitoring?
-
-**Answer:**
-
-Proactive monitoring means continuously monitoring server health and identifying potential issues before they affect customers.
-
-Monitor:
-
-- CPU usage.
-
-- RAM and swap.
-
-- Disk space.
-
-- Inode usage.
-
-- Network traffic.
-
-- Service availability.
-
-- MySQL performance.
-
-- HTTP response time.
-
-- SSL expiry.
-
-- Mail queue.
-
-### Q84. What is the difference between Zabbix and Icinga?
-
-**Answer:**
-
-Both are infrastructure monitoring platforms.
-
-- Zabbix provides agent-based and agentless monitoring, templates, dashboards and alerts.
-
-- Icinga provides infrastructure and service monitoring using plugins, checks and notifications.
-
-### Q85. How would you design centralized monitoring for 1000 Linux servers?
-
-**Answer:**
-
-I would implement:
-
-1. Zabbix or Icinga for infrastructure monitoring.
-
-2. Prometheus and Grafana for metrics and visualization where appropriate.
-
-3. Centralized logging using ELK or OpenSearch.
-
-4. Alert notifications.
-
-5. Standard monitoring templates.
-
-6. Role-based access.
-
-7. Escalation policies.
-
-8. Service-level monitoring.
-
-### Q86. What is the difference between monitoring, logging and tracing?
-
-**Answer:**
-
-- Monitoring identifies system health and performance.
-
-- Logging records events and application activities.
-
-- Tracing follows requests across multiple application components.
-
-Together, they help identify and troubleshoot production issues.
-
-### Q87. What are SLA, SLO and SLI?
-
-**Answer:**
-
-- SLA: Formal service-level agreement with customers.
-
-- SLO: Internal reliability target.
-
-- SLI: Actual measured service performance.
-
-Example:
-
-- SLI: Website availability is 99.95%.
-
-- SLO: Target availability is 99.9%.
-
-- SLA: Contractual availability commitment is 99.5%.
-
-## 12. Real-World L2/L3 Troubleshooting Scenarios
-
-### Q88. A customer reports that their website is down. What do you do?
-
-**Answer:**
-
-First, verify whether the issue is related to DNS, network connectivity, webserver, PHP, database or the application.
-
+### 144. How do you check PHP version?
 ```bash
-
-ping domain.com
-
-dig domain.com
-
-curl -I https://domain.com
-
-curl -v https://domain.com
-
-systemctl status httpd
-
-systemctl status nginx
-
+php -v
 ```
 
-Then check webserver logs, PHP-FPM, database connectivity and server resources.
+### 145. What is the difference between PHP and MySQL?
+PHP is a server-side programming language, while MySQL is a database management system.
 
-Once the root cause is identified, resolve it and verify website accessibility.
+### 146. What is a PHP extension?
+A PHP extension adds functionality to PHP, such as database connectivity, image processing, or encryption.
 
-### Q89. A server has high load, but CPU usage is only 10%. What could be the reason?
-
-**Answer:**
-
-Possible reasons:
-
-- High disk I/O wait.
-
-- Processes in D state.
-
-- NFS or network storage issues.
-
-- Storage latency.
-
-- Kernel-level bottlenecks.
-
+### 147. How do you check installed PHP modules?
 ```bash
+php -m
+```
 
+## 11. Troubleshooting and Real-Time Scenarios
+
+### 148. A website is down or not loading, but the server is reachable. How will you troubleshoot it?
+My approach:
+
+1. Check whether the issue is affecting one website or the entire server.
+2. Verify DNS resolution.
+3. Check server load and resource usage.
+4. Check whether ports 80 and 443 are listening.
+5. Check Apache/Nginx service status.
+6. Check PHP-FPM and database services.
+7. Review web server and application logs.
+8. Check firewall, network connectivity, and SSL.
+9. Identify the root cause and restore the service.
+
+Commands:
+```bash
 uptime
-
-top
-
-vmstat 1 5
-
-iostat -xz 1 5
-
-ps aux | awk '$8 ~ /D/'
-
-```
-
-### Q90. A customer reports that emails are not being received. What do you check?
-
-**Answer:**
-
-1. Check MX records.
-
-2. Check DNS resolution.
-
-3. Verify Exim and Dovecot.
-
-4. Check the Exim mail queue.
-
-5. Review reject logs.
-
-6. Check disk space and inode usage.
-
-7. Check firewall ports.
-
-8. Verify mail routing configuration.
-
-### Q91. Disk usage is 100%, but du reports less usage. Why?
-
-**Answer:**
-
-Deleted files may still be held open by running processes.
-
-```bash
-
-df -h
-
-du -sh /*
-
-lsof +L1
-
-```
-
-Identify the process holding the deleted file and restart it after assessing the impact.
-
-### Q92. A website is hacked and sending spam. What do you do?
-
-**Answer:**
-
-1. Identify the compromised account.
-
-2. Investigate suspicious PHP files.
-
-3. Check cron jobs and SSH access.
-
-4. Review Exim logs.
-
-5. Stop unauthorized email activity.
-
-6. Scan using Imunify360 or another malware scanner.
-
-7. Update vulnerable CMS, themes and plugins.
-
-8. Reset compromised credentials.
-
-9. Review file permissions.
-
-10. Monitor for reinfection.
-
-### Q93. A website is showing intermittent 504 Gateway Timeout errors. How do you troubleshoot?
-
-**Answer:**
-
-First, identify which layer is timing out.
-
-```bash
-
-tail -f /var/log/nginx/error.log
-
-tail -f /usr/local/apache/logs/error_log
-
-```
-
-Investigate:
-
-- PHP-FPM worker saturation.
-
-- Slow MySQL queries.
-
-- Application execution time.
-
-- Upstream connection timeouts.
-
-- Network latency.
-
-- External API dependencies.
-
-Resolve the underlying bottleneck before increasing timeout values.
-
-### Q94. A server has 128 GB RAM, but 120 GB is being used. Is this a problem?
-
-**Answer:**
-
-Not necessarily. Linux uses available memory for caching.
-
-```bash
-
 free -h
-
-vmstat 1 5
-
-ps aux --sort=-%mem | head
-
+df -h
+top
+ss -tulnp
+systemctl status httpd
+systemctl status nginx
+systemctl status mariadb
+curl -I https://example.com
 ```
 
-Investigate available memory, swap activity, application memory consumption and OOM events.
-
-### Q95. SSH access suddenly stops working. What do you check?
-
-**Answer:**
-
-1. Check network connectivity.
-
-2. Check server availability.
-
-3. Check SSH service status through console access.
-
-4. Check firewall rules.
-
-5. Verify SSH port.
-
-6. Check authentication logs.
-
-7. Check disk space.
-
-8. Verify SSH configuration.
+### 149. A Linux server is showing high load. How will you troubleshoot it?
+I will start with:
 
 ```bash
+uptime
+top
+htop
+free -h
+iostat -xz 1 5
+vmstat 1 5
+```
 
+Then:
+- Identify processes consuming CPU and memory.
+- Check disk I/O and wait time.
+- Check MySQL queries and connections.
+- Review web server logs.
+- Identify whether the issue is caused by traffic, application errors, or resource exhaustion.
+
+### 150. A server is not responding to SSH. What will you do?
+1. Check whether the server is reachable.
+2. Verify network connectivity.
+3. Check whether port 22 is accessible.
+4. Check firewall and Security Group rules.
+5. Check SSH service status through console access.
+6. Review authentication logs.
+7. Restart SSH only if necessary after identifying the issue.
+
+```bash
+ping SERVER_IP
+nc -zv SERVER_IP 22
 systemctl status sshd
+```
 
-ss -tulnp | grep ssh
+### 151. A website is showing a 403 error. How will you troubleshoot it?
+- Check file and directory permissions.
+- Check ownership.
+- Check Apache/Nginx configuration.
+- Check .htaccess.
+- Check SELinux policies.
+- Review web server error logs.
 
-journalctl -u sshd
+### 152. A website is showing a 502 error. What will you check?
+- Nginx configuration.
+- PHP-FPM status.
+- Backend application status.
+- Upstream connection settings.
+- PHP-FPM logs.
+- Server resource usage.
 
+### 153. Email is not going out from the server. What will you check?
+```bash
+systemctl status exim
+exim -bp
+tail -f /var/log/exim_mainlog
+dig MX recipientdomain.com
+nc -zv recipient-mail-server 25
+```
+
+I will also check the SMTP queue, DNS, firewall, IP reputation, and bounce messages.
+
+### 154. A server disk is full. How will you troubleshoot it?
+```bash
 df -h
-
+df -i
+du -sh /var/*
+du -sh /home/*
+find /var/log -type f -size +100M
 ```
 
-### Q96. A cPanel migration completed, but websites show database connection errors. What do you check?
+I will identify large files, logs, backups, or temporary files and clean them safely after verifying their purpose.
 
-**Answer:**
-
-1. Check database service status.
-
-2. Verify database and user existence.
-
-3. Verify database privileges.
-
-4. Check database passwords.
-
-5. Check application configuration.
-
-6. Verify socket versus TCP connection.
-
-7. Check database version compatibility.
-
-8. Review database error logs.
-
-```sql
-
-SHOW GRANTS FOR 'username'@'localhost';
-
+### 155. The server is running out of memory. What will you do?
+```bash
+free -h
+top
+ps aux --sort=-%mem | head
+journalctl -k | grep -i oom
 ```
 
-### Q97. How do you handle a critical production incident affecting 200 customer websites?
+I will identify memory-consuming processes, investigate memory leaks, check swap usage, and review application and database configurations.
 
-**Answer:**
+### 156. A server is reachable by IP but not by domain name. What could be the issue?
+Possible causes:
+- Incorrect DNS A record.
+- DNS propagation issue.
+- Incorrect nameservers.
+- DNS caching.
+- Incorrect virtual host configuration.
 
-1. Declare the incident and assess the impact.
+I will check:
+```bash
+dig example.com
+dig NS example.com
+nslookup example.com
+```
 
-2. Identify affected infrastructure components.
+### 157. Customers report slow website loading. How will you troubleshoot it?
+I will check:
+- CPU and memory usage.
+- Disk I/O.
+- Web server response time.
+- PHP-FPM processes.
+- MySQL slow queries.
+- Network latency.
+- Application logs.
+- Caching and CDN configuration.
 
-3. Notify relevant support and management teams.
+### 158. A server suddenly becomes unreachable. What will you do?
+I will first identify whether it is a network issue, server outage, or application issue.
 
-4. Prioritize service restoration.
+I will check monitoring alerts, ping, routing, cloud console status, firewall rules, and server health. If necessary, I will use out-of-band or console access to investigate.
 
-5. Preserve logs and evidence.
+### 159. How do you troubleshoot a high CPU process?
+```bash
+top
+ps aux --sort=-%cpu | head
+```
 
-6. Apply the safest recovery procedure.
+I will identify the process, investigate its activity, check logs, and take corrective action. I will avoid killing critical processes without understanding their impact.
 
-7. Verify affected websites and services.
+### 160. A website is showing a database connection error. What will you check?
+1. Check MySQL/MariaDB service status.
+2. Verify database hostname and port.
+3. Verify database username and password.
+4. Check database permissions.
+5. Check database connection limits.
+6. Review application and database logs.
 
-8. Communicate updates to customers.
+```bash
+systemctl status mariadb
+ss -lntp | grep 3306
+mysql -u USERNAME -p
+```
 
-9. Perform root cause analysis.
+### 161. A website is showing an SSL certificate error. What will you check?
+1. Verify certificate expiry.
+2. Verify domain name on the certificate.
+3. Check certificate chain.
+4. Verify web server SSL configuration.
+5. Check whether the correct certificate is installed.
 
-10. Implement preventive measures.
+```bash
+openssl s_client -connect example.com:443 -servername example.com
+```
 
-### Q98. How do you perform root cause analysis after a major outage?
+### 162. A customer reports that emails are going to spam. What will you check?
+- SPF record.
+- DKIM signature.
+- DMARC policy and alignment.
+- Reverse DNS/PTR.
+- Sending IP reputation.
+- Email content and sending patterns.
+- Mail server logs and delivery responses.
 
-**Answer:**
+## 12. Customer Support, Ticketing and Communication
 
-I document:
+### 163. How do you handle a customer complaint?
+First, I listen carefully and understand the issue. I acknowledge the problem, investigate it, provide regular updates, and work toward a resolution within the agreed SLA.
 
+### 164. What is SLA?
+SLA stands for Service Level Agreement. It defines agreed service standards, including response times, resolution targets, and service availability.
+
+### 165. What is the difference between response time and resolution time?
+- Response time: Time taken to acknowledge a customer's ticket.
+- Resolution time: Time taken to resolve the reported issue.
+
+### 166. How do you prioritize tickets?
+I prioritize based on business impact, urgency, number of affected users, and SLA.
+
+- Critical: Entire server or service outage.
+- High: Major website or email service failure.
+- Medium: Individual customer service issue.
+- Low: General queries or minor configuration requests.
+
+### 167. What is RCA?
+RCA stands for Root Cause Analysis. It is the process of identifying the actual reason behind an incident rather than just fixing its symptoms.
+
+### 168. How do you prepare an RCA report?
+An RCA report generally includes:
 1. Incident summary.
+2. Impact.
+3. Timeline.
+4. Root cause.
+5. Resolution steps.
+6. Preventive actions.
 
-2. Timeline of events.
+### 169. How do you handle a ticket when you cannot resolve the issue?
+I collect logs, error messages, server details, and troubleshooting results. Then I escalate the ticket to the appropriate team with all relevant information and continue monitoring its progress.
 
-3. Customer impact.
+### 170. How do you communicate technical issues to non-technical customers?
+I avoid unnecessary technical terminology. I explain the issue in simple language, describe its impact, explain what actions we are taking, and provide regular updates.
 
-4. Technical root cause.
+### 171. What would you do if multiple critical tickets arrived simultaneously?
+I would assess their business impact and urgency, prioritize major outages, follow SLA requirements, and coordinate with the team to ensure all incidents receive attention.
 
-5. Contributing factors.
+### 172. What is incident management?
+Incident management is the process of identifying, recording, prioritizing, investigating, and resolving service disruptions to restore normal operations as quickly as possible.
 
-6. Immediate resolution.
+### 173. What is the difference between an incident and a problem?
+- Incident: An event that interrupts or reduces service quality.
+- Problem: The underlying cause of one or more incidents.
 
-7. Corrective actions.
+### 174. What is escalation?
+Escalation means transferring an issue to a higher-level technical team or appropriate department when additional expertise or authority is required.
 
-8. Preventive actions.
+## 13. HR and Experience-Based Interview Questions
 
-9. Monitoring improvements.
+### 175. Tell me about yourself.
+I have around five years of experience in Linux system administration, web hosting support, and technical customer support.
 
-The objective is to prevent recurrence, not just restart the affected service.
+I have hands-on experience with Linux distributions such as AlmaLinux, CentOS, Ubuntu, and Debian. I have worked with hosting control panels like cPanel, WHM, Plesk, and DirectAdmin, along with Apache, Nginx, PHP, MySQL, DNS, and email services.
 
-## 13. L3 Leadership and Communication
+I have experience troubleshooting server-side issues, website errors, high server load, email delivery problems, website migrations, and control panel-related issues.
 
-### Q99. What is the difference between L1, L2 and L3 support?
+I have also handled customer tickets, investigated technical issues, and provided solutions while maintaining good customer communication.
 
-**Answer:**
+I am interested in expanding my knowledge in cloud infrastructure, virtualization, and enterprise-level system administration.
 
-- L1: Initial troubleshooting and basic support.
+### 176. How many years of Linux experience do you have?
+I have around five years of hands-on experience in Linux administration and web hosting support.
 
-- L2: Advanced troubleshooting and service administration.
+### 177. What is your experience with cPanel?
+I have experience managing cPanel and WHM environments, troubleshooting hosting accounts, managing email services, DNS, databases, SSL certificates, and resolving website-related issues.
 
-- L3: Complex troubleshooting, architecture, root cause analysis and permanent solutions.
+### 178. Have you worked with Windows Server?
+My primary experience is in Linux administration. I also understand Windows Server fundamentals, including networking, DNS, Active Directory, remote access, and service management. I am comfortable learning and handling Windows administration tasks.
 
-### Q100. How do you handle an escalation from an L2 engineer?
+### 179. Have you worked with AWS?
+I have knowledge of AWS infrastructure, including EC2, S3, Security Groups, VPC, and CloudWatch. My primary hands-on experience is in Linux and hosting infrastructure, and I am interested in expanding my cloud administration experience.
 
-**Answer:**
+### 180. Why are you looking for a job change?
+I am looking for better career growth and an opportunity to work with a wider range of infrastructure technologies. I would like to improve my skills in enterprise Linux administration, cloud infrastructure, virtualization, and troubleshooting.
 
-I review the troubleshooting already performed, collect logs and identify what has not been investigated.
+### 181. What are your strengths?
+My strengths are Linux troubleshooting, server administration, problem-solving, customer support, and the ability to investigate technical issues practically.
 
-Then I:
+### 182. What is your weakness?
+Sometimes I find it challenging to explain complex technical concepts theoretically in English. However, I am continuously improving my communication skills, and I am confident in my practical technical knowledge.
 
-1. Reproduce the issue if possible.
+### 183. Are you comfortable working rotational shifts in a 24/7 environment?
+Yes, I am comfortable working rotational eight-hour shifts in a 24/7 support environment, including weekends and public holidays as per the shift schedule.
 
-2. Analyze the technical evidence.
+### 184. How do you handle pressure during server outages?
+I stay calm, identify the impact, prioritize the incident, and start troubleshooting systematically. I also keep the team and customers updated and focus on restoring services as quickly and safely as possible.
 
-3. Identify the root cause.
+### 185. Why should we hire you?
+I have around five years of hands-on experience in Linux administration and web hosting support. I have practical experience troubleshooting websites, servers, databases, email services, DNS, and hosting control panels. I am comfortable handling customer tickets, investigating issues, and providing technical solutions. I believe my practical experience and willingness to learn will help me contribute to your infrastructure support team.
 
-4. Implement a safe resolution.
+### 186. Where do you see yourself in five years?
+I want to grow into a senior system administrator or infrastructure engineer role, develop my cloud and virtualization knowledge, and take responsibility for managing complex production infrastructure.
 
-5. Explain the solution to the L2 engineer.
+### 187. Are you comfortable working independently and in a team?
+Yes. I am comfortable working independently on troubleshooting tasks and collaborating with other teams when an issue requires additional technical support.
 
-6. Document findings for future reference.
-
-### Q101. How do you handle multiple critical production incidents simultaneously?
-
-**Answer:**
-
-I prioritize based on:
-
-- Number of affected customers.
-
-- Business impact.
-
-- Service criticality.
-
-- Security implications.
-
-- SLA commitments.
-
-I delegate tasks where possible, communicate clearly and focus on restoring critical services first.
-
-### Q102. How do you explain a complex technical issue to a non-technical customer?
-
-**Answer:**
-
-I avoid unnecessary technical terminology. I explain the issue in simple language, its impact, the corrective action and the expected resolution timeline.
-
-I also provide regular updates until the issue is resolved.
-
-## 14. HR and General Interview Questions
-
-### Q103. Tell me about yourself.
-
-**Answer:**
-
-I have around five years of experience in Linux system administration, web hosting support and customer support.
-
-I have hands-on experience with Linux distributions, cPanel/WHM, Apache, Nginx, MySQL/MariaDB, Exim, PHP and server security.
-
-My responsibilities include server monitoring, troubleshooting, website migrations, mail-related issues, performance optimization and customer technical support.
-
-I am comfortable handling server-side issues and working with different hosting technologies. Now I am looking for an opportunity to take on more advanced responsibilities and grow as a Linux Systems Engineer.
-
-### Q104. Why are you looking for a job change?
-
-**Answer:**
-
-I'm grateful for the opportunities and experience I've gained with my current company. However, I'm looking for better career growth, more challenging technical responsibilities and an opportunity to expand my expertise in Linux system administration, cloud infrastructure and enterprise-level server management.
-
-### Q105. Why should we hire you?
-
-**Answer:**
-
-I have strong hands-on experience in Linux administration, web hosting, server troubleshooting and customer support.
-
-I can independently investigate server issues, identify root causes and provide practical solutions. I am also familiar with server security, monitoring, migrations and hosting control panels.
-
-I am willing to learn new technologies and take responsibility for maintaining stable and secure production environments.
-
-### Q106. What are your strengths?
-
-**Answer:**
-
-My strengths are practical troubleshooting, Linux administration, server management, problem-solving and learning new technologies.
-
-I am comfortable investigating technical issues and working towards permanent solutions.
-
-### Q107. What is your weakness?
-
-**Answer:**
-
-Sometimes I find it difficult to explain complex technical concepts in English, but I am continuously improving my communication skills. I am confident in my hands-on technical knowledge and troubleshooting abilities.
-
-### Q108. Are you comfortable working in rotational shifts?
-
-**Answer:**
-
-Yes, I am comfortable working in rotational shifts and providing production server support when required.
-
-### Q109. Where do you see yourself in five years?
-
-**Answer:**
-
-I see myself growing into a senior infrastructure or Linux engineering role, developing advanced expertise in cloud technologies, automation, high availability and enterprise server management.
-
-### Q110. What is your approach to handling customer complaints?
-
-**Answer:**
-
-First, I understand the customer's issue and assess its impact. Then I investigate the technical problem, provide regular updates and work towards a proper resolution. I also make sure the customer understands the solution.
-
-## 15. Important Linux Commands – Quick Reference
+## 14. Important Linux Commands – Quick Revision
 
 | Task | Command |
-
 |---|---|
-
-| Check load | `uptime` |
-
-| Check memory | `free -h` |
-
-| Check CPU | `top` |
-
-| Check disk | `df -h` |
-
-| Check inodes | `df -i` |
-
-| Check open ports | `ss -tulnp` |
-
-| Check network connections | `ss -antp` |
-
-| Check service | `systemctl status service` |
-
-| Check service logs | `journalctl -u service` |
-
-| Check failed logins | `lastb` |
-
-| Check cron | `crontab -l` |
-
-| Check DNS | `dig domain.com` |
-
-| Check HTTP headers | `curl -I domain.com` |
-
-| Check Apache config | `apachectl configtest` |
-
-| Check Nginx config | `nginx -t` |
-
-| Check MySQL processes | `mysqladmin processlist` |
-
+| Check server uptime | `uptime` |
+| CPU and RAM | `top` |
+| Memory usage | `free -h` |
+| Disk usage | `df -h` |
+| Inode usage | `df -i` |
+| Disk I/O | `iostat -xz 1` |
+| Check processes | `ps aux` |
+| Check ports | `ss -tulnp` |
+| Check routes | `ip route` |
+| Check DNS | `dig example.com` |
+| Check MX | `dig MX example.com` |
+| Check HTTP response | `curl -I https://example.com` |
+| Check connectivity | `ping example.com` |
+| Check network path | `traceroute example.com` |
+| Check Apache | `systemctl status httpd` |
+| Check Nginx | `systemctl status nginx` |
+| Check MySQL | `systemctl status mariadb` |
+| Check Exim | `systemctl status exim` |
+| Check logs | `journalctl -xe` |
+| Check SSH | `systemctl status sshd` |
+| Check PHP | `php -v` |
+| Check PHP modules | `php -m` |
 | Check mail queue | `exim -bp` |
+| Check kernel | `uname -r` |
+| Check mounted disks | `lsblk` |
 
-| Check deleted open files | `lsof +L1` |
+## 15. Important Topics to Prepare Before the Interview
 
-| Check disk I/O | `iostat -xz 1 5` |
+1. Linux administration and troubleshooting.
+2. Windows Server and Active Directory basics.
+3. cPanel, WHM, Plesk, and DirectAdmin.
+4. Apache, Nginx, IIS, and PHP-FPM.
+5. Mail server working and troubleshooting.
+6. SMTP, IMAP, POP3, Exim, and Postfix.
+7. DNS records: A, AAAA, MX, CNAME, TXT, NS, PTR, SOA.
+8. Networking: TCP, UDP, routing, NAT, subnetting, and gateways.
+9. Important server ports.
+10. MySQL, MariaDB, and database troubleshooting.
+11. FTP, FTPS, and SFTP.
+12. AWS EC2, S3, VPC, Security Groups, and CloudWatch.
+13. VMware, KVM, and Proxmox.
+14. Shell scripting and automation.
+15. Website and server troubleshooting.
+16. SLA, ticket management, RCA, and customer communication.
+17. 24/7 support and incident management.
 
-| Check processes by CPU | `ps aux --sort=-%cpu` |
+## Final Interview Preparation Tips
 
-| Check processes by RAM | `ps aux --sort=-%mem` |
+Focus especially on:
 
-## 16. Final Interview Preparation Tips
+- Linux server administration and troubleshooting.
+- Mail server working and email delivery troubleshooting.
+- DNS resolution and DNS records.
+- Routing, networking, and important ports.
+- Apache, Nginx, and PHP-FPM.
+- MySQL and MariaDB troubleshooting.
+- Website errors such as 403, 404, 500, 502, and 503.
+- AWS, virtualization, and cloud infrastructure.
+- Customer communication, SLA, and RCA.
 
-### For L2
-
-- Linux administration.
-
-- cPanel/WHM services and logs.
-
-- Apache/Nginx troubleshooting.
-
-- MySQL and Exim.
-
-- Website and server migrations.
-
-- Practical troubleshooting commands.
-
-### For L3
-
-- Advanced performance troubleshooting.
-
-- Database optimization and replication.
-
-- High availability and disaster recovery.
-
-- Cloud and virtualization architecture.
-
-- Security incident response.
-
-- Automation and infrastructure monitoring.
-
-- Root cause analysis and production incident management.
-
-**Important:** Don't memorize every answer word for word. Understand the commands, troubleshooting sequence and technical reasons behind each solution. Use real examples from your hosting administration experience wherever possible.
+**Interview tip:** Practise explaining each answer in simple English and support your answers with practical commands and real-world examples.
