@@ -19,8 +19,6 @@
 
 **Answer:**
 
-I use the following commands:
-
 ```bash
 uptime
 top
@@ -71,8 +69,6 @@ OOM stands for Out Of Memory.
 
 When Linux cannot allocate sufficient memory, the kernel may terminate a process to protect system stability.
 
-Check OOM events:
-
 ```bash
 dmesg -T | grep -i oom
 journalctl -k | grep -i oom
@@ -95,8 +91,6 @@ ps aux | awk '$8 ~ /Z/'
 
 **Answer:**
 
-I would identify which process and storage device are causing the high I/O.
-
 ```bash
 iostat -xz 1 10
 iotop -oPa
@@ -104,7 +98,7 @@ vmstat 1 10
 pidstat -d 1 10
 ```
 
-I would investigate database activity, backup jobs, excessive logging and storage latency.
+Investigate database activity, backup jobs, excessive logging and storage latency.
 
 ### Q8. How do you troubleshoot a filesystem running out of space?
 
@@ -119,7 +113,7 @@ find / -type f -size +1G 2>/dev/null
 lsof +L1
 ```
 
-I would identify large files, log files, backups and deleted files still held open by running processes.
+Identify large files, log files, backups and deleted files still held open by running processes.
 
 ### Q9. What is the difference between hard links and soft links?
 
@@ -185,8 +179,6 @@ Main components:
 - PV: Physical Volume.
 - VG: Volume Group.
 - LV: Logical Volume.
-
-Common commands:
 
 ```bash
 pvcreate /dev/sdb
@@ -332,7 +324,7 @@ Investigate:
 
 **Answer:**
 
-First, I would determine whether the issue affects all accounts or a particular group.
+First, determine whether the issue affects all accounts or a particular group.
 
 ```bash
 uptime
@@ -344,9 +336,9 @@ systemctl status httpd
 systemctl status mariadb
 ```
 
-Then investigate Apache, MySQL, DNS, network connectivity, resource exhaustion and recent configuration changes.
+Investigate Apache, MySQL, DNS, network connectivity, resource exhaustion and recent configuration changes.
 
-I would restore the affected services and investigate the root cause.
+Restore the affected services and investigate the root cause.
 
 ## 3. Apache and Nginx
 
@@ -434,8 +426,6 @@ Nginx can act as a reverse proxy in front of Apache, PHP-FPM or Node.js.
 **Answer:**
 
 A 502 error generally means Nginx received an invalid response or could not communicate successfully with its upstream server.
-
-Check:
 
 ```bash
 systemctl status nginx
@@ -537,7 +527,7 @@ For cPanel EA-PHP:
 
 PHP compilation means building PHP from source code with the required configuration options and extensions.
 
-Typical steps include:
+Typical steps:
 
 1. Install development dependencies.
 2. Download PHP source.
@@ -635,8 +625,6 @@ A deadlock happens when two or more transactions wait for locks held by each oth
 
 MySQL detects the deadlock and rolls back one transaction.
 
-Check:
-
 ```sql
 SHOW ENGINE INNODB STATUS\G
 ```
@@ -648,8 +636,6 @@ SHOW ENGINE INNODB STATUS\G
 An index is a data structure that helps MySQL locate records without scanning the entire table.
 
 It improves SELECT performance but requires additional storage and can increase INSERT, UPDATE and DELETE overhead.
-
-Check query execution:
 
 ```sql
 EXPLAIN SELECT * FROM users WHERE email='test@example.com';
@@ -671,8 +657,6 @@ Examples:
 ### Q47. How do you troubleshoot MySQL replication lag?
 
 **Answer:**
-
-Check:
 
 ```sql
 SHOW REPLICA STATUS\G
@@ -825,8 +809,6 @@ Three modes:
 - Permissive: Violations are logged but not blocked.
 - Disabled: SELinux is disabled.
 
-Commands:
-
 ```bash
 getenforce
 sestatus
@@ -911,7 +893,7 @@ ls -lah /etc/cron*
 find /tmp -type f -executable
 ```
 
-I would also check individual user crontabs and suspicious systemd services.
+Also check individual user crontabs and suspicious systemd services.
 
 ## 8. Virtualization and Cloud Platforms
 
@@ -1118,7 +1100,7 @@ NR > 1 {
 }'
 ```
 
-For production, I would add logging, alert notifications and suitable filesystem exclusions.
+For production, add logging, alert notifications and suitable filesystem exclusions.
 
 ### Q80. What is Ansible?
 
@@ -1143,7 +1125,7 @@ Common use cases:
 
 Idempotency means running the same automation multiple times produces the same desired system state without unnecessary changes.
 
-For example:
+Example:
 
 ```yaml
 - name: Install Apache
@@ -1236,7 +1218,7 @@ Example:
 
 **Answer:**
 
-First, I verify whether the issue is related to DNS, network connectivity, webserver, PHP, database or the application.
+First, verify whether the issue is related to DNS, network connectivity, webserver, PHP, database or the application.
 
 ```bash
 ping domain.com
@@ -1247,9 +1229,9 @@ systemctl status httpd
 systemctl status nginx
 ```
 
-Then I check webserver logs, PHP-FPM, database connectivity and server resources.
+Then check webserver logs, PHP-FPM, database connectivity and server resources.
 
-Once the root cause is identified, I resolve it and verify website accessibility.
+Once the root cause is identified, resolve it and verify website accessibility.
 
 ### Q89. A server has high load, but CPU usage is only 10%. What could be the reason?
 
@@ -1262,8 +1244,6 @@ Possible reasons:
 - NFS or network storage issues.
 - Storage latency.
 - Kernel-level bottlenecks.
-
-Commands:
 
 ```bash
 uptime
@@ -1292,8 +1272,6 @@ ps aux | awk '$8 ~ /D/'
 
 Deleted files may still be held open by running processes.
 
-Check:
-
 ```bash
 df -h
 du -sh /*
@@ -1321,7 +1299,7 @@ Identify the process holding the deleted file and restart it after assessing the
 
 **Answer:**
 
-First, I identify which layer is timing out.
+First, identify which layer is timing out.
 
 ```bash
 tail -f /var/log/nginx/error.log
@@ -1337,7 +1315,7 @@ Investigate:
 - Network latency.
 - External API dependencies.
 
-I would resolve the underlying bottleneck before increasing timeout values.
+Resolve the underlying bottleneck before increasing timeout values.
 
 ### Q94. A server has 128 GB RAM, but 120 GB is being used. Is this a problem?
 
@@ -1345,15 +1323,13 @@ I would resolve the underlying bottleneck before increasing timeout values.
 
 Not necessarily. Linux uses available memory for caching.
 
-First, check:
-
 ```bash
 free -h
 vmstat 1 5
 ps aux --sort=-%mem | head
 ```
 
-I would investigate available memory, swap activity, application memory consumption and OOM events.
+Investigate available memory, swap activity, application memory consumption and OOM events.
 
 ### Q95. SSH access suddenly stops working. What do you check?
 
@@ -1387,8 +1363,6 @@ df -h
 6. Verify socket versus TCP connection.
 7. Check database version compatibility.
 8. Review database error logs.
-
-Example:
 
 ```sql
 SHOW GRANTS FOR 'username'@'localhost';
@@ -1562,20 +1536,20 @@ First, I understand the customer's issue and assess its impact. Then I investiga
 | Check processes by CPU | `ps aux --sort=-%cpu` |
 | Check processes by RAM | `ps aux --sort=-%mem` |
 
----
+## 16. Final Interview Preparation Tips
 
-## Final Interview Preparation Tips
+### For L2
 
-For L2:
-- Focus on Linux administration.
+- Linux administration.
 - cPanel/WHM services and logs.
 - Apache/Nginx troubleshooting.
 - MySQL and Exim.
 - Website and server migrations.
 - Practical troubleshooting commands.
 
-For L3:
-- Focus on advanced performance troubleshooting.
+### For L3
+
+- Advanced performance troubleshooting.
 - Database optimization and replication.
 - High availability and disaster recovery.
 - Cloud and virtualization architecture.
